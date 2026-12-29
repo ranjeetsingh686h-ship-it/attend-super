@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2563EB">
+<title>Workforce Supervisor</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root{--primary:#2563EB;--primary2:#1D4ED8;--bg:#F7F8FA;--card:#fff;--text:#172033;--muted:#778196;--border:#E8EBF1;--green:#159B69;--red:#E05252;--orange:#E89A35;--purple:#8065D5;--shadow:0 18px 50px rgba(25,38,65,.10);--shadow-sm:0 5px 18px rgba(25,38,65,.055);--radius:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.muted{color:var(--muted)}.small{font-size:12px}.app{min-height:100vh}.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 10% 10%,#dbeafe 0,transparent 35%),radial-gradient(circle at 90% 90%,#e0e7ff 0,transparent 35%),var(--bg)}.auth-card{width:min(440px,100%);background:#fff;border:1px solid var(--border);border-radius:26px;padding:30px;box-shadow:var(--shadow)}.brand-mark{width:52px;height:52px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,#2563eb,#1d4ed8);color:#fff;font-size:22px;font-weight:800;margin-bottom:18px}.auth-card h1{font-size:25px;margin:0 0 7px;letter-spacing:-.7px}.field{display:grid;gap:7px;margin:15px 0}.field label{font-size:13px;font-weight:650;color:#465166}.field input,.field select,.field textarea,.toolbar input,.toolbar select{width:100%;border:1px solid var(--border);background:#fff;border-radius:12px;padding:12px 13px;outline:none;color:var(--text)}input:focus,select:focus,textarea:focus{border-color:#8bb5ff;box-shadow:0 0 0 3px #2563eb18}.btn{border:0;border-radius:12px;padding:11px 15px;font-weight:700;background:var(--primary);color:#fff;box-shadow:0 5px 12px #2563eb22}.btn:hover{background:var(--primary2)}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.secondary{background:#eef2ff;color:#244bb5;box-shadow:none}.btn.ghost{background:#f1f4f8;color:#334155;box-shadow:none}.btn.danger{background:#fff0f0;color:#c03939;box-shadow:none}.btn.success{background:#e9f8f1;color:#08784e;box-shadow:none}.btn.full{width:100%}.error{color:#c03939;background:#fff1f1;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}.success-msg{color:#08784e;background:#eaf8f1;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}
+.topbar{height:70px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 26px;position:sticky;top:0;z-index:10}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.3px}.brand .brand-mark{width:38px;height:38px;border-radius:12px;font-size:16px;margin:0}.top-actions{display:flex;align-items:center;gap:10px}.site-chip{background:#eef4ff;color:#1d4ed8;border:1px solid #dce8ff;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:750}.layout{max-width:1440px;margin:auto;padding:25px 26px 45px}.welcome{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:22px}.welcome h1{font-size:27px;letter-spacing:-.8px;margin:0 0 5px}.welcome p{margin:0;color:var(--muted);font-size:13px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.stat{background:#fff;border:1px solid var(--border);border-radius:17px;padding:17px;box-shadow:var(--shadow-sm)}.stat .k{font-size:12px;color:var(--muted);font-weight:650}.stat .v{font-size:27px;font-weight:800;letter-spacing:-.8px;margin-top:7px}.stat .hint{font-size:11px;color:var(--muted);margin-top:3px}.panel{background:#fff;border:1px solid var(--border);border-radius:19px;box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:17px}.panel-head{padding:17px 19px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-head h2{font-size:16px;margin:0;letter-spacing:-.25px}.panel-body{padding:17px 19px}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.toolbar input,.toolbar select{width:auto;min-width:145px;padding:9px 11px;font-size:13px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid #edf0f4;font-size:13px;white-space:nowrap}th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#7b8495;background:#fafbfd}tr:last-child td{border-bottom:0}.person{display:flex;align-items:center;gap:10px}.avatar{width:35px;height:35px;border-radius:12px;background:#eaf0ff;color:#2856bf;display:grid;place-items:center;font-weight:800;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.person strong{display:block;font-size:13px}.person small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.pill{display:inline-flex;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:800}.p-P{background:#e9f8f1;color:#08784e}.p-A{background:#fff0f0;color:#c03939}.p-HALF,.p-P_HALF{background:#fff5e6;color:#a45b00}.p-OT{background:#eaf3ff;color:#1d5dbb}.p-OFF,.p-PL,.p-P_P{background:#f0edff;color:#6546bd}.p-HOLIDAY{background:#fff1d6;color:#925700}.p-NA{background:#f1f3f6;color:#778196}.status-select{padding:8px 9px;border:1px solid var(--border);border-radius:10px;background:#fff;font-size:12px}.quick-marks{display:flex;gap:5px}.quick{border:1px solid var(--border);border-radius:9px;padding:7px 10px;font-size:11px;font-weight:850;background:#f7f9fc;color:#526075;min-width:31px}.quick.present{color:#08784e;background:#eaf8f1}.quick.absent{color:#c03939;background:#fff0f0}.quick.half{color:#a45b00;background:#fff5e6}.quick.selected{outline:2px solid currentColor;outline-offset:1px}.quick:disabled{opacity:.4}.profile-card{padding:14px;border:1px solid #dce7fb;background:#f7faff;border-radius:14px;margin-bottom:14px}.calendar-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:13px}.calendar-stat{padding:11px;border:1px solid var(--border);border-radius:12px;background:#fff}.calendar-stat b{display:block;font-size:19px}.calendar-stat span{font-size:10px;color:var(--muted);font-weight:700}.cal-day.has-record{cursor:pointer}.cal-day.has-record:hover{border-color:#8bb5ff;box-shadow:0 3px 10px #2563eb12}.call{color:#08784e;text-decoration:none;font-weight:800;background:#eaf8f1;padding:7px 10px;border-radius:9px;font-size:12px}.tabs{display:flex;gap:7px}.tab{border:0;background:#f0f3f8;color:#596579;padding:9px 13px;border-radius:10px;font-size:12px;font-weight:750}.tab.active{background:#eaf1ff;color:#1d4ed8}.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.cal-day{min-height:68px;border:1px solid var(--border);border-radius:12px;padding:8px;background:#fff}.cal-day .num{font-size:12px;font-weight:800}.cal-day .mark{font-size:10px;font-weight:800;margin-top:8px;display:inline-block}.cal-day.today{border-color:#7ca9ff;background:#f5f8ff}.cal-day.selected-request{border:2px solid #2563eb;background:#eef4ff}.cal-day.past-select{cursor:pointer}.cal-day .select-tag{display:block;font-size:9px;font-weight:800;color:#1d4ed8;margin-top:5px}.cal-day.blank{border:0;background:transparent}.weekday{text-align:center;color:var(--muted);font-size:10px;font-weight:800;padding:5px}.empty{text-align:center;color:var(--muted);padding:30px 15px;font-size:13px}.modal-back{position:fixed;inset:0;background:#11182770;display:grid;place-items:center;padding:18px;z-index:30}.modal{width:min(490px,100%);background:#fff;border-radius:20px;padding:22px;box-shadow:var(--shadow);max-height:90vh;overflow:auto}.modal h3{margin:0 0 5px}.modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.footer-credit{position:fixed;bottom:12px;left:12px;z-index:20;background:#172033eF;color:#fff;border:1px solid #ffffff30;border-radius:999px;padding:7px 11px;font-size:10px;box-shadow:0 5px 20px #17203325}.footer-credit a{color:#a9c8ff;text-decoration:none;font-weight:800}.footer-credit{border:1px solid #ffffff26;backdrop-filter:blur(10px)}.modal textarea{width:100%;border:1px solid var(--border);border-radius:12px;padding:11px;resize:vertical}.loader{width:22px;height:22px;border:3px solid #e7edf8;border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite;margin:22px auto}@keyframes spin{to{transform:rotate(360deg)}}.page-back{display:flex;align-items:center;gap:12px;margin:0 0 14px}.mobile-nav{display:none}
+@media(max-width:850px){.calendar-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{padding:19px 14px 85px}.topbar{padding:0 14px;height:62px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{padding:14px}.stat .v{font-size:23px}.welcome{align-items:flex-start;flex-direction:column}.welcome h1{font-size:23px}.panel-head{align-items:flex-start;flex-direction:column}.panel-body{padding:13px}.top-actions .site-chip{display:none}.mobile-nav{position:fixed;display:flex;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(15px);border-top:1px solid var(--border);z-index:15;padding:7px 8px calc(7px + env(safe-area-inset-bottom));justify-content:space-around}.mobile-nav button{border:0;background:transparent;color:#758096;font-size:10px;font-weight:750;display:grid;gap:3px;justify-items:center;padding:5px 9px}.mobile-nav button span{font-size:18px}.mobile-nav button.active{color:var(--primary)}.calendar{gap:4px}.cal-day{min-height:58px;padding:6px}.cal-day .mark{font-size:9px}.auth-card{padding:24px 20px}.footer-credit{bottom:70px;left:9px}}
+@media(max-width:420px){.stats{gap:8px}.stat .v{font-size:21px}.toolbar input,.toolbar select{min-width:0;flex:1}.calendar .cal-day{min-height:50px}.cal-day .mark{display:block;margin-top:5px}}
+
+/* Mobile-first daily attendance cards */
+.daily-row td{padding:8px 10px!important;border-bottom:0!important;background:transparent!important;white-space:normal!important}.daily-row{background:transparent!important}
+.daily-employee-card{background:#fff;border:1px solid var(--border);border-radius:17px;padding:13px;box-shadow:0 3px 12px rgba(25,38,65,.045);display:grid;gap:12px}.daily-employee-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.daily-employee-top .person{min-width:0}.daily-employee-top .person strong{font-size:14px}.daily-employee-top .person small{font-size:11px}.daily-phone{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:6px 10px;border-radius:999px;background:#eaf3ff;color:#1459a6;text-decoration:none;font-size:12px;font-weight:800}.call-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;border-radius:999px;background:#eaf3ff;color:#1459a6;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}.call-link:active,.daily-phone:active{transform:scale(.97)}
+.daily-mark-label{font-size:11px;color:var(--muted);font-weight:750}.daily-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.daily-mark{border:1px solid var(--border);background:#fff;border-radius:12px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:800;padding:7px 3px}.daily-mark b{font-size:20px;line-height:1}.daily-mark span{font-size:10px;font-weight:750}.daily-mark.present{color:#159b69;border-color:#b9e4d0;background:#f5fcf8}.daily-mark.absent{color:#df5252;border-color:#f1c5c5;background:#fff8f8}.daily-mark.overtime{color:#d58a16;border-color:#f1d9a7;background:#fffaf0}.daily-mark.off{color:#8750a8;border-color:#dfc9ea;background:#fcf8ff}.daily-mark.selected{outline:2px solid currentColor;outline-offset:1px}.daily-mark:disabled{opacity:.45}
+.daily-employee-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #eef0f4;padding-top:10px}.daily-meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:10px}.daily-meta b{color:var(--text);font-size:11px}.daily-actions{display:flex;align-items:center;gap:7px}.daily-icon-btn,.daily-history-btn{border:0;border-radius:9px;padding:8px 10px;font-size:11px;font-weight:800}.daily-icon-btn{background:#eef4ff;color:#1d4ed8}.daily-history-btn{background:#f2f4f7;color:#465166}
+@media(min-width:851px){.daily-employee-card{padding:15px 18px}.daily-quick-grid{max-width:420px}.daily-mark{min-height:58px}}
+@media(max-width:850px){.layout{padding:13px 10px calc(95px + env(safe-area-inset-bottom))}.welcome{margin-bottom:14px}.welcome h1{font-size:21px}.stats{gap:8px;margin-bottom:13px}.stat{border-radius:14px;padding:11px}.stat .v{font-size:21px}.panel{border-radius:16px;margin-bottom:13px}.panel-head{padding:13px;gap:10px}.panel-head h2{font-size:15px}.panel-head .toolbar{width:100%;display:grid;grid-template-columns:1fr 1fr}.panel-head .toolbar input,.panel-head .toolbar select{width:100%;min-width:0}.panel-head .toolbar .btn{font-size:11px;padding:9px 7px}.table-wrap{overflow:visible}#todayPage .table-wrap table{min-width:0}#todayPage .table-wrap thead{display:none}#todayPage .table-wrap tbody{display:grid;gap:8px;padding:8px}#todayPage .daily-row{display:block}#todayPage .daily-row td{display:block;width:100%;padding:0!important}.daily-employee-card{padding:11px;border-radius:14px;gap:10px}.daily-quick-grid{gap:6px}.daily-mark{min-height:57px;border-radius:11px}.daily-mark b{font-size:18px}.daily-mark span{font-size:9px}.daily-meta{gap:9px}.daily-employee-bottom{align-items:flex-start}.daily-actions{width:100%}.daily-actions button{flex:1}}
+@media(max-width:380px){.daily-employee-card{padding:9px}.daily-mark{min-height:53px}.daily-quick-grid{gap:5px}.daily-mark span{font-size:8px}.daily-employee-top .person strong{font-size:13px}.daily-actions button{font-size:10px;padding:8px 6px}}
+
+</style>
+</head>
+<body>
+<div id="loginScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand-mark">WS</div>
+    <h1>Workforce Supervisor</h1>
+    <p class="muted" style="font-size:13px;margin:7px 0 22px">Sign in to manage attendance for your assigned project site.</p>
+    <form id="loginForm">
+      <div class="field"><label for="username">Username</label><input id="username" autocomplete="username" required></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn full" id="loginBtn">Sign In</button>
+      <div id="loginError"></div>
+    </form>
+    <p class="small muted" style="margin:17px 0 0">Login credentials are provided by your administrator.</p>
+  </div>
+</div>
+
+<div id="app" class="app hidden">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">WS</div><span>Workforce <span style="color:var(--primary)">Supervisor</span></span></div>
+    <div class="top-actions"><span class="site-chip" id="siteChip">Project Site</span><button class="btn ghost" onclick="openPasswordModal()">Change password</button><button class="btn ghost" onclick="logout()">Sign out</button></div>
+  </header>
+  <main class="layout">
+    <section class="welcome">
+      <div><h1 id="hello">Good day</h1><p id="subline">Your assigned project attendance overview.</p></div>
+      <div class="toolbar"><button class="btn secondary" onclick="showPage('employees')">All employees</button><button class="btn secondary" onclick="loadToday()">↻ Refresh</button><button class="btn" onclick="downloadToday()">↓ Download today's report</button><button class="btn secondary" onclick="printToday()">Print / PDF</button></div>
+    </section>
+    <section class="stats">
+      <div class="stat"><div class="k">SITE EMPLOYEES</div><div class="v" id="totalCount">—</div><div class="hint">Active assigned employees</div></div>
+      <div class="stat"><div class="k">PRESENT TODAY</div><div class="v" id="presentCount" style="color:var(--green)">—</div><div class="hint">Marked present / paid status</div></div>
+      <div class="stat"><div class="k">ABSENT TODAY</div><div class="v" id="absentCount" style="color:var(--red)">—</div><div class="hint">Marked absent</div></div>
+      <div class="stat"><div class="k">NOT MARKED</div><div class="v" id="unmarkedCount" style="color:var(--orange)">—</div><div class="hint">Awaiting today's attendance</div></div>
+    </section>
+
+    <section id="todayPage">
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Today's site attendance</h2><div class="small muted" id="todayDate"></div></div>
+          <div class="toolbar"><input id="employeeSearch" placeholder="Search employee..." oninput="renderToday()"><select id="statusFilter" onchange="renderToday()"><option value="all">All statuses</option><option value="P">Present</option><option value="A">Absent</option><option value="HALF">Half day</option><option value="OT">Overtime</option><option value="OFF">Weekly off</option><option value="PL">Paid leave</option><option value="HOLIDAY">Holiday</option><option value="unmarked">Not marked</option></select><button class="btn secondary" onclick="bulkMarkSiteDay('OFF')">Weekly off for all</button><button class="btn secondary" onclick="bulkMarkSiteDay('HOLIDAY')">Holiday for all</button><button class="btn secondary" onclick="bulkClearSiteDay('OFF')">Remove weekly off for all</button><button class="btn secondary" onclick="bulkClearSiteDay('HOLIDAY')">Remove holiday for all</button><button class="btn secondary" onclick="downloadToday()">Export CSV</button></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Employee</th><th>Phone</th><th>Today's status</th><th>Check in</th><th>Check out</th><th>OT hours</th><th>Advance ₹</th><th>Quick mark</th><th>Call</th><th>Details</th></tr></thead><tbody id="todayRows"><tr><td colspan="10"><div class="loader"></div></td></tr></tbody></table></div>
+      </div>
+      <div class="small muted" style="padding:0 3px">You can mark or modify attendance for today only. All earlier dates are view-only; submit a correction request to the administrator if a past record needs changing.</div>
+
+
+    </section>
+
+
+    <section id="pastPage" class="hidden">
+      <div class="page-back"><button class="btn ghost" onclick="goBack()">← Back</button><span class="small muted">Past site attendance</span></div>
+      <div class="panel" style="margin-top:18px">
+        <div class="panel-head">
+          <div><h2>Past attendance by date</h2><div class="small muted">Choose a date to see the full site's attendance, who was present, absent, on leave and not marked.</div></div>
+          <div class="toolbar">
+            <input type="date" id="siteHistoryDate" max="" aria-label="Select past attendance date">
+            <button class="btn" type="button" onclick="loadSiteDateAttendance()">Show attendance</button>
+            <button class="btn secondary" type="button" onclick="downloadSiteDateAttendance()" id="siteHistoryDownload" disabled>Download CSV</button><button class="btn secondary" type="button" onclick="printSiteDateAttendance()" id="siteHistoryPrint" disabled>Print / PDF</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div id="siteHistoryMessage" class="small muted">Select a date and press Show attendance.</div>
+          <div class="stats" style="margin:14px 0 12px;grid-template-columns:repeat(auto-fit,minmax(105px,1fr))">
+            <div class="stat"><div class="k">TOTAL</div><div class="v" id="histTotal">—</div></div>
+            <div class="stat"><div class="k">PRESENT</div><div class="v" id="histPresent" style="color:var(--green)">—</div></div>
+            <div class="stat"><div class="k">ABSENT</div><div class="v" id="histAbsent" style="color:var(--red)">—</div></div>
+            <div class="stat"><div class="k">HALF DAY</div><div class="v" id="histHalf">—</div></div>
+            <div class="stat"><div class="k">OVERTIME</div><div class="v" id="histOT">—</div></div>
+            <div class="stat"><div class="k">OFF / HOLIDAY</div><div class="v" id="histOff">—</div></div>
+            <div class="stat"><div class="k">NOT MARKED</div><div class="v" id="histUnmarked" style="color:var(--orange)">—</div></div>
+          </div>
+          <div class="toolbar" style="margin-bottom:12px">
+            <input id="siteHistorySearch" placeholder="Search employee..." oninput="renderSiteDateAttendance()">
+            <select id="siteHistoryStatus" onchange="renderSiteDateAttendance()"><option value="all">All statuses</option><option value="P">Present</option><option value="A">Absent</option><option value="HALF">Half day</option><option value="OT">Overtime</option><option value="OFF">Weekly off</option><option value="PL">Paid leave</option><option value="HOLIDAY">Holiday</option><option value="unmarked">Not marked</option></select>
+          </div>
+          <div id="siteHistoryRows"><div class="empty">No date selected.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="employeesPage" class="hidden">
+      <div class="page-back"><button class="btn ghost" onclick="goBack()">← Back</button></div>
+      <div class="panel">
+        <div class="panel-head"><div><h2>All employees</h2><div class="small muted">Employees assigned to your project site. Search an employee or select a date to view that day's attendance below.</div></div><div class="toolbar"><input id="allEmployeeSearch" placeholder="Search employee..." oninput="renderAllEmployees();renderEmployeeDateAttendance()"><input type="date" id="employeeAttendanceDate" max="" aria-label="Filter attendance by date" onchange="loadEmployeeDateAttendance()"><span class="pill p-NA" id="allEmployeeCount">0 employees</span></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Employee</th><th>Phone</th><th>Designation</th><th>Today's status</th><th>Action</th></tr></thead><tbody id="allEmployeeRows"><tr><td colspan="5" class="empty">Loading employees…</td></tr></tbody></table></div>
+        <div class="panel-body hidden" id="employeeDateAttendancePanel" style="border-top:1px solid var(--border)">
+          <div class="panel-head" style="padding:0 0 12px;border:0"><div><h2 id="employeeDateAttendanceTitle">Attendance by date</h2><div class="small muted" id="employeeDateAttendanceMessage">Select a date to view attendance.</div></div></div>
+          <div class="stats" style="margin:8px 0 13px;grid-template-columns:repeat(auto-fit,minmax(105px,1fr))">
+            <div class="stat"><div class="k">TOTAL</div><div class="v" id="empDateTotal">—</div></div>
+            <div class="stat"><div class="k">PRESENT</div><div class="v" id="empDatePresent" style="color:var(--green)">—</div></div>
+            <div class="stat"><div class="k">ABSENT</div><div class="v" id="empDateAbsent" style="color:var(--red)">—</div></div>
+            <div class="stat"><div class="k">HALF DAY</div><div class="v" id="empDateHalf">—</div></div>
+            <div class="stat"><div class="k">OVERTIME</div><div class="v" id="empDateOT">—</div></div>
+            <div class="stat"><div class="k">OFF / LEAVE</div><div class="v" id="empDateOff">—</div></div>
+            <div class="stat"><div class="k">NOT MARKED</div><div class="v" id="empDateUnmarked" style="color:var(--orange)">—</div></div>
+          </div>
+          <div id="employeeDateAttendanceRows"><div class="empty">Select a date to show attendance.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="calendarPage" class="hidden">
+      <div class="page-back"><button class="btn ghost" onclick="goBack()">← Back</button></div>
+      <div style="margin:0 0 12px"><button class="btn ghost" onclick="showPage('today')">← Back to Today</button></div>
+      <div class="panel">
+        <div class="panel-head"><div><h2>Employee attendance calendar</h2><div class="small muted">View past and current attendance for employees assigned to your site.</div></div>
+          <div class="toolbar"><select id="calendarEmployee" onchange="state.selectedPastDates.clear();loadCalendar()"><option value="">Select employee</option></select></div>
+        </div>
+        <div class="panel-body">
+          <div id="employeeProfileCard" class="profile-card hidden"></div>
+          <div class="calendar-head"><button class="btn ghost" onclick="shiftMonth(-1)" aria-label="Previous month">←</button><strong id="calendarTitle">Month YYYY</strong><button class="btn ghost" onclick="shiftMonth(1)" aria-label="Next month">→</button><button class="btn secondary" onclick="downloadCalendar()">Download month CSV</button><button class="btn secondary" onclick="printCalendar()">Print / PDF</button></div>
+          <div class="calendar" id="calendarGrid"></div>
+          <div class="profile-card" style="margin-top:13px"><div class="toolbar" style="justify-content:space-between"><div><b id="selectedDateCount">0 past dates selected</b><div class="small muted">Tap past dates in the calendar to select one or multiple dates for an admin correction request. Past attendance cannot be edited here.</div></div><button class="btn" onclick="openSelectedDateRequest()" id="requestSelectedBtn" disabled>Request correction</button><button class="btn ghost" onclick="clearSelectedDates()">Clear selection</button></div></div>
+          <div class="toolbar" style="margin-top:13px"><span class="pill p-P">Present</span><span class="pill p-A">Absent</span><span class="pill p-HALF">Half day</span><span class="pill p-OFF">Weekly off</span><span class="pill p-PL">Paid leave</span><span class="pill p-HOLIDAY">Holiday</span><span class="pill p-NA">Not marked</span></div>
+          <div id="calendarSummary" class="small muted" style="margin-top:14px"></div>
+          <div id="calendarStats" class="calendar-stats"></div>
+        </div>
+      </div>
+      <div class="panel"><div class="panel-head"><h2>Attendance records</h2><span class="small muted">Selected employee · selected month</span></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Status</th><th>Check in</th><th>Check out</th><th>OT hours</th><th>Advance ₹</th><th>Notes</th><th>Permission</th></tr></thead><tbody id="calendarRows"><tr><td colspan="8" class="empty">Select an employee.</td></tr></tbody></table></div></div>
+    </section>
+
+    <section id="requestsPage" class="hidden">
+      <div class="page-back"><button class="btn ghost" onclick="goBack()">← Back</button></div>
+      <div style="margin:0 0 12px"><button class="btn ghost" onclick="showPage('calendar')">← Back to employee calendar</button></div>
+      <div class="panel"><div class="panel-head"><div><h2>Request past attendance correction</h2><div class="small muted">Selected dates will be sent individually to Admin for approval. No attendance changes until Admin approves.</div></div></div>
+        <div class="panel-body">
+          <div class="profile-card"><b id="requestEmployeeName">No employee selected</b><div class="small muted" id="requestDateList">Select one or more past dates from the employee calendar.</div></div>
+          <div class="field"><label>Requested attendance status for selected dates</label><select id="requestStatus"><option value="P">Present</option><option value="A">Absent</option><option value="HALF">Half day</option><option value="OT">Overtime</option><option value="OFF">Weekly off</option><option value="PL">Paid leave</option><option value="HOLIDAY">Holiday</option><option value="P_HALF">1.5 day</option><option value="P_P">Double day</option></select></div>
+          <div class="field"><label>Reason for correction</label><textarea id="requestReason" rows="3" required placeholder="Explain why these past attendance records need correction…"></textarea></div>
+          <button class="btn" type="button" id="requestBtn" onclick="submitSelectedCorrectionRequests()">Send selected dates to Admin</button><div id="requestMessage"></div>
+        </div>
+      </div>
+      <div class="panel"><div class="panel-head"><h2>Important access rule</h2></div><div class="panel-body small muted">Supervisors can view historical attendance but cannot edit or delete it. Every selected date creates a separate request for Admin review. Admin approval applies the requested status; rejection leaves attendance unchanged.</div></div>
+    </section>
+  </main>
+  <nav class="mobile-nav"><button class="active" data-page="today" onclick="showPage('today')"><span>▦</span>Today</button><button data-page="past" onclick="showPage('past')"><span>◷</span>Past</button><button data-page="employees" onclick="showPage('employees')"><span>♙</span>Employees</button><button data-page="calendar" onclick="showPage('calendar')"><span>▣</span>Calendar</button><button data-page="requests" onclick="showPage('requests')"><span>✉</span>Requests</button></nav>
+</div>
+<div class="footer-credit">Created by <b>Taushif</b> · <a href="tel:6386011663" aria-label="Call Taushif">Contact Taushif</a></div>
+
+
+<div id="attendanceModal" class="modal-back hidden">
+  <div class="modal">
+    <h3 id="attendanceModalTitle">Edit today's attendance</h3>
+    <p class="small muted" id="attendanceModalEmployee">Changes are restricted to today's attendance.</p>
+    <div class="field"><label>Attendance status</label><select id="editStatus">
+      <option value="P">Present</option><option value="A">Absent</option><option value="HALF">Half day</option>
+      <option value="OT">Overtime</option><option value="OFF">Weekly off</option><option value="PL">Paid leave</option><option value="HOLIDAY">Holiday</option>
+      <option value="P_HALF">1.5 day</option><option value="P_P">Double day</option>
+    </select></div>
+    <div class="toolbar">
+      <div class="field" style="flex:1;min-width:130px"><label>Check in</label><input id="editCheckIn" type="time"></div>
+      <div class="field" style="flex:1;min-width:130px"><label>Check out</label><input id="editCheckOut" type="time"></div>
+    </div>
+    <div class="toolbar"><div class="field" style="flex:1;min-width:130px"><label>Overtime hours</label><input id="editOvertime" type="number" min="0" step="0.25" value="0"></div><div class="field" style="flex:1;min-width:150px"><label>Advance money (₹)</label><input id="editAdvance" type="number" min="0" step="0.01" value="0" placeholder="0.00"></div></div>
+    <div class="field"><label>Notes (optional)</label><textarea id="editNotes" rows="2" placeholder="Attendance note"></textarea></div>
+    <div id="attendanceMessage"></div>
+    <div class="modal-foot"><button class="btn ghost" onclick="closeAttendanceModal()">Cancel</button><button class="btn" id="saveAttendanceBtn" onclick="saveAttendanceEdit()">Save today's attendance</button></div>
+  </div>
+</div>
+<div id="passwordModal" class="modal-back hidden"><div class="modal"><h3>Change password</h3><p class="small muted">Use a password with at least 6 characters.</p><div class="field"><label>Current password</label><input id="oldPassword" type="password"></div><div class="field"><label>New password</label><input id="newPassword" type="password"></div><div class="field"><label>Confirm new password</label><input id="confirmPassword" type="password"></div><div id="passwordMessage"></div><div class="modal-foot"><button class="btn ghost" onclick="closePasswordModal()">Cancel</button><button class="btn" onclick="changePassword()">Save password</button></div></div></div>
+
+<script>
+/* Use the same Supabase project as admin.html and employee.html. */
+const SUPABASE_URL = "https://seyobdqkefzwmcpdwrvc.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNleW9iZHFrZWZ6d21jcGR3cnZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNjExMzEsImV4cCI6MjExMzkzNzEzMX0.ilSvkBn5WZcIyeHXPa-yO8JisKDMe9pMuJKzm0ROIw4";
+const sb = supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+
+const state = {
+ supervisor:null,employees:[],todayRows:[],siteHistoryRows:[],siteHistoryDate:null,employeeDateRows:[],employeeDate:null,navigationStack:[],
+ month:new Date(new Date().getFullYear(),new Date().getMonth(),1),
+ calendarRows:[],page:"today",editingEmployeeId:null,forcePasswordChange:false,selectedPastDates:new Set(),calendarEmployeeId:null
+};
+const todayISO = () => {const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const yesterdayISO = () => {const d=new Date();d.setDate(d.getDate()-1);return dateISO(d);};
+const dateISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const niceDate = s => s ? new Date(s+"T00:00:00").toLocaleDateString(undefined,{day:"2-digit",month:"short",year:"numeric"}) : "—";
+const statusLabel = s => ({P:"Present",A:"Absent",HALF:"Half day",OT:"Overtime",OFF:"Weekly off",PL:"Paid leave",HOLIDAY:"Holiday",UNMARKED:"Not marked",P_HALF:"1.5 day",P_P:"Double day"}[s]||"Not marked");
+const statusClass = s => "p-"+(s||"NA");
+const notify = (id,msg,ok=false) => { const el=$(id); if(el) el.innerHTML=`<div class="${ok?"success-msg":"error"}">${esc(msg)}</div>`; else console.error("Missing message container:",id,msg); };
+function rpcError(e){return e?.message||e?.details||"Something went wrong";}
+function safePhone(phone){return String(phone||"").replace(/[^\d+]/g,"");}
+function callButton(phone,label="☎ Call"){const n=safePhone(phone);return n?`<a class="call-link" href="tel:${esc(n)}" aria-label="Call employee">${label}</a>`:`<span class="small muted">Not available</span>`;}
+function presentStatus(s){return ["P","OT","P_HALF","P_P"].includes(s);}
+function currentUser(){return state.supervisor;}
+
+if($("siteHistoryDate"))$("siteHistoryDate").max=yesterdayISO();
+if($("employeeAttendanceDate"))$("employeeAttendanceDate").max=yesterdayISO();
+
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("loginBtn"),err=$("loginError");btn.disabled=true;btn.textContent="Signing in…";err.innerHTML="";
+ try{
+  const {data,error}=await sb.rpc("rpc_supervisor_login",{p_username:$("username").value.trim(),p_password:$("password").value});
+  if(error)throw error;
+  if(!data?.supervisor_id||!data?.organization_id||!data?.project_site_id)throw new Error("Supervisor login response is incomplete. Run the latest supervisor SQL migration and verify the supervisor account.");
+  state.supervisor=data;
+  localStorage.setItem("wf_supervisor_session",JSON.stringify(data));
+  await startApp();
+ }catch(e){notify("loginError",rpcError(e));}finally{btn.disabled=false;btn.textContent="Sign In";}
+});
+
+async function refreshSupervisorAssignment(){
+ const {data,error}=await sb.rpc("rpc_supervisor_current_assignment",{p_supervisor_id:state.supervisor.supervisor_id});
+ if(error)throw error;
+ if(!data?.active || !data?.project_site_id){
+  localStorage.removeItem("wf_supervisor_session");
+  state.supervisor=null;
+  $("app").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+  notify("loginError","Your supervisor access has been removed or deactivated. Contact the administrator.");
+  throw new Error("Supervisor access is inactive or has no active project site.");
+ }
+ state.supervisor={...state.supervisor,...data};
+ localStorage.setItem("wf_supervisor_session",JSON.stringify(state.supervisor));
+ $("hello").textContent=`Hello, ${state.supervisor.full_name||state.supervisor.username}`;
+ $("siteChip").textContent=state.supervisor.project_site_name||"Assigned project site";
+ $("subline").textContent=`${state.supervisor.project_site_name||"Project site"} · Attendance for ${new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}`;
+}
+
+async function startApp(){
+ await refreshSupervisorAssignment();
+ $("loginScreen").classList.add("hidden");$("app").classList.remove("hidden");
+ $("hello").textContent=`Hello, ${state.supervisor.full_name||state.supervisor.username}`;
+ $("siteChip").textContent=state.supervisor.project_site_name||"Assigned project site";
+ $("subline").textContent=`${state.supervisor.project_site_name||"Project site"} · Attendance for ${new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}`;
+ $("todayDate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ await loadToday();
+ if(state.supervisor.must_change_password){
+   state.forcePasswordChange=true;
+   openPasswordModal(true);
+   notify("passwordMessage","For security, change the temporary password provided by your administrator before continuing.",false);
+ }
+}
+
+async function loadToday(){
+ try{await refreshSupervisorAssignment();}catch(e){return;}
+ $("todayRows").innerHTML='<tr><td colspan="10"><div class="loader"></div></td></tr>';
+ try{
+  const {data,error}=await sb.rpc("rpc_supervisor_site_employees",{p_supervisor_id:state.supervisor.supervisor_id,p_attendance_date:todayISO()});
+  if(error)throw error;
+  state.todayRows=Array.isArray(data?.records)?data.records.map(r=>({...r,status:r.status==="UNMARKED"?null:r.status})):[];
+  state.employees=state.todayRows.map(r=>({id:r.employee_id,employee_code:r.employee_code,full_name:r.full_name,phone:r.phone,designation:r.designation,profile_pic_url:r.profile_pic_url}));
+  fillEmployeeSelects();renderToday();renderAllEmployees();
+ }catch(e){$("todayRows").innerHTML=`<tr><td colspan="8" class="empty">${esc(rpcError(e))}<br><small>Required SQL RPC: rpc_supervisor_site_employees</small></td></tr>`;}
+}
+
+async function loadSiteDateAttendance(){
+ const input=$("siteHistoryDate"),date=input?.value;
+ if(!date){notify("siteHistoryMessage","Please select a date first.");return;}
+ if(date>=todayISO()){notify("siteHistoryMessage","Choose a past date. Today's attendance is available in the section above.");return;}
+ const btn=document.querySelector('button[onclick="loadSiteDateAttendance()"]');
+ if(btn){btn.disabled=true;btn.textContent="Loading…";}
+ $("siteHistoryRows").innerHTML='<div class="loader"></div>';
+ $("siteHistoryMessage").textContent="Loading site attendance…";
+ try{
+  await refreshSupervisorAssignment();
+  const {data,error}=await sb.rpc("rpc_supervisor_site_attendance_by_date",{p_supervisor_id:state.supervisor.supervisor_id,p_attendance_date:date});
+  if(error)throw error;
+  if(!Array.isArray(data?.records))throw new Error(data?.message||"Attendance records were not returned by the site attendance RPC.");
+  state.siteHistoryDate=date;
+  state.siteHistoryRows=data.records.map(r=>({...r,status:r.status==="UNMARKED"?null:r.status}));
+  const rows=state.siteHistoryRows;
+  const present=rows.filter(r=>presentStatus(r.status)).length;
+  const absent=rows.filter(r=>r.status==="A").length;
+  const half=rows.filter(r=>r.status==="HALF").length;
+  const ot=rows.filter(r=>r.status==="OT").length;
+  const off=rows.filter(r=>["OFF","HOLIDAY","PL"].includes(r.status)).length;
+  const unmarked=rows.filter(r=>!r.status).length;
+  $("histTotal").textContent=rows.length;$("histPresent").textContent=present;$("histAbsent").textContent=absent;$("histHalf").textContent=half;$("histOT").textContent=ot;$("histOff").textContent=off;$("histUnmarked").textContent=unmarked;
+  $("siteHistoryMessage").textContent=`${niceDate(date)} · ${state.supervisor.project_site_name||"Assigned project site"} · ${rows.length} employees`;
+  $("siteHistoryDownload").disabled=!rows.length;$("siteHistoryPrint").disabled=!rows.length;
+  renderSiteDateAttendance();
+ }catch(e){
+  state.siteHistoryRows=[];state.siteHistoryDate=null;
+  $("siteHistoryRows").innerHTML=`<div class="error">${esc(rpcError(e))}<br><small>Required SQL RPC: rpc_supervisor_site_attendance_by_date</small></div>`;
+  $("siteHistoryMessage").textContent="Could not load attendance for this date.";
+  $("siteHistoryDownload").disabled=true;$("siteHistoryPrint").disabled=true;
+ }finally{if(btn){btn.disabled=false;btn.textContent="Show attendance";}}
+}
+
+function renderSiteDateAttendance(){
+ const host=$("siteHistoryRows");if(!host)return;
+ const q=($("siteHistorySearch")?.value||"").trim().toLowerCase();
+ const filter=$("siteHistoryStatus")?.value||"all";
+ const list=state.siteHistoryRows.filter(r=>(r.full_name||"").toLowerCase().includes(q)||(r.employee_code||"").toLowerCase().includes(q)).filter(r=>filter==="all"||(filter==="unmarked"?!r.status:r.status===filter));
+ host.innerHTML=list.length?`<div class="site-history-list">${list.map(r=>`<article class="daily-employee-card" style="margin-bottom:10px">
+  <div class="daily-employee-top"><div class="person"><div class="avatar">${r.profile_pic_url?`<img loading="lazy" src="${esc(r.profile_pic_url)}" alt="">`:esc((r.full_name||"?").slice(0,1).toUpperCase())}</div><div><strong>${esc(r.full_name||"Employee")}</strong><small>${esc(r.employee_code||"")}${r.designation?" · "+esc(r.designation):""}</small>${r.phone?callButton(r.phone,"☎ Call"):""}</div></div><span class="pill ${statusClass(r.status)}">${statusLabel(r.status)}</span></div>
+  <div class="daily-employee-bottom"><div class="daily-meta"><span>Check in <b>${esc(r.check_in||"—")}</b></span><span>Check out <b>${esc(r.check_out||"—")}</b></span><span>OT <b>${Number(r.overtime_hours||0)}h</b></span><span>Advance <b>₹${Number(r.advance_amount||0).toFixed(2)}</b></span></div><div class="small muted">Past record · View only</div></div>
+ </article>`).join("")}</div>`:'<div class="empty">No employees match this filter.</div>';
+}
+
+function downloadSiteDateAttendance(){
+ if(!state.siteHistoryRows.length||!state.siteHistoryDate){alert("Load a past date first.");return;}
+ const rows=[["Date","Employee code","Employee","Designation","Status","Check in","Check out","OT hours","Advance ₹","Notes"],...state.siteHistoryRows.map(r=>[state.siteHistoryDate,r.employee_code||"",r.full_name||"",r.designation||"",statusLabel(r.status),r.check_in||"",r.check_out||"",r.overtime_hours||0,r.advance_amount||0,r.notes||""])];
+ const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=`${(state.supervisor.project_site_name||"site").replace(/[^a-z0-9]+/gi,"_")}_attendance_${state.siteHistoryDate}.csv`;a.click();URL.revokeObjectURL(url);
+}
+
+function printSiteDateAttendance(){
+ if(!state.siteHistoryRows.length||!state.siteHistoryDate){alert("Load a past date first.");return;}
+ const rows=state.siteHistoryRows.map(r=>`<tr><td>${esc(r.employee_code||"—")}</td><td>${esc(r.full_name||"—")}</td><td>${esc(r.designation||"—")}</td><td>${esc(statusLabel(r.status))}</td><td>${esc(r.check_in||"—")}</td><td>${esc(r.check_out||"—")}</td><td>${Number(r.overtime_hours||0)}</td><td>₹${Number(r.advance_amount||0).toFixed(2)}</td></tr>`).join("");
+ const w=window.open("","_blank");if(!w){alert("Please allow pop-ups to print this report.");return;}
+ w.document.write(`<!doctype html><html><head><title>Site attendance ${esc(state.siteHistoryDate)}</title><style>body{font:13px Arial;padding:24px;color:#172033}h1{font-size:21px}table{border-collapse:collapse;width:100%;margin-top:18px}th,td{border:1px solid #dce1e8;padding:8px;text-align:left}th{background:#f1f4f8}.muted{color:#667085}</style></head><body><h1>${esc(state.supervisor.project_site_name||"Project site")} — Attendance report</h1><p class="muted">${niceDate(state.siteHistoryDate)} · Total employees: ${state.siteHistoryRows.length}</p><table><thead><tr><th>Code</th><th>Employee</th><th>Designation</th><th>Status</th><th>Check-in</th><th>Check-out</th><th>OT hours</th><th>Advance</th></tr></thead><tbody>${rows}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
+}
+
+function fillEmployeeSelects(){
+ const opts=state.employees.map(e=>`<option value="${esc(e.id)}">${esc(e.full_name)}${e.employee_code?" · "+esc(e.employee_code):""}</option>`).join("");
+ const calendarSelect=$("calendarEmployee"); if(calendarSelect) calendarSelect.innerHTML='<option value="">Select employee</option>'+opts;
+}
+
+function renderToday(){
+ const q=$("employeeSearch").value.toLowerCase(),filter=$("statusFilter").value;
+ const list=state.todayRows.filter(r=>(r.full_name||"").toLowerCase().includes(q)||(r.phone||"").includes(q)||(r.employee_code||"").toLowerCase().includes(q)).filter(r=>filter==="all"||(filter==="unmarked"?!r.status:r.status===filter));
+ const present=state.todayRows.filter(r=>presentStatus(r.status)).length;
+ const absent=state.todayRows.filter(r=>r.status==="A").length;
+ $("totalCount").textContent=state.todayRows.length;$("presentCount").textContent=present;$("absentCount").textContent=absent;$("unmarkedCount").textContent=state.todayRows.filter(r=>!r.status).length;
+ $("todayRows").innerHTML=list.length?list.map(r=>`<tr class="daily-row"><td colspan="10"><article class="daily-employee-card">
+ <div class="daily-employee-top"><div class="person"><div class="avatar">${r.profile_pic_url?`<img loading="lazy" src="${esc(r.profile_pic_url)}" alt="">`:esc((r.full_name||"?").slice(0,1).toUpperCase())}</div><div><strong>${esc(r.full_name)}</strong><small>${esc(r.employee_code||"")}${r.designation?" · "+esc(r.designation):""}</small>${r.phone?callButton(r.phone,"☎ Call"):""}</div></div><span class="pill ${statusClass(r.status)}">${statusLabel(r.status)}</span></div>
+ <div class="daily-mark-label">Mark today's attendance</div><div class="daily-quick-grid">
+ <button class="daily-mark present ${r.status==='P'?'selected':''}" onclick="markQuickStatus('${esc(r.employee_id)}','P',this)" ${state.supervisor.can_mark_today===false?"disabled":""}><b>✓</b><span>Present</span></button>
+ <button class="daily-mark absent ${r.status==='A'?'selected':''}" onclick="markQuickStatus('${esc(r.employee_id)}','A',this)" ${state.supervisor.can_mark_today===false?"disabled":""}><b>×</b><span>Absent</span></button>
+ <button class="daily-mark overtime ${r.status==='OT'?'selected':''}" onclick="markQuickStatus('${esc(r.employee_id)}','OT',this)" ${state.supervisor.can_mark_today===false?"disabled":""}><b>◷</b><span>Overtime</span></button>
+ <button class="daily-mark off ${r.status==='OFF'?'selected':''}" onclick="markQuickStatus('${esc(r.employee_id)}','OFF',this)" ${state.supervisor.can_mark_today===false?"disabled":""}><b>○</b><span>Weekly off</span></button></div>
+ <div class="daily-employee-bottom"><div class="daily-meta"><span>OT <b>${Number(r.overtime_hours||0)}h</b></span><span>Advance <b>₹${Number(r.advance_amount||0).toFixed(0)}</b></span>${r.check_in?`<span>In <b>${esc(r.check_in)}</b></span>`:""}</div><div class="daily-actions"><button class="daily-icon-btn" onclick="openAttendanceModal('${esc(r.employee_id)}')" ${state.supervisor.can_mark_today===false?"disabled":""}>＋ Details</button><button class="daily-history-btn" onclick="openEmployeeProfile('${esc(r.employee_id)}')">Attendance history →</button></div></div>
+ </article></td></tr>`).join(""):`<tr><td colspan="10" class="empty">No employees match this filter.</td></tr>`;
+}
+
+async function markQuickStatus(employeeId,status,button){
+ if(state.supervisor.can_mark_today===false||!employeeId)return;
+ if(todayISO()!==dateISO(new Date())){alert("Only current-day attendance can be marked.");return;}
+ const row=state.todayRows.find(x=>String(x.employee_id)===String(employeeId));if(!row)return;
+ const label=statusLabel(status);
+ if(row.status===status){return;}
+ button.disabled=true;
+ try{
+  const {error}=await sb.rpc("rpc_supervisor_mark_attendance",{
+   p_supervisor_id:state.supervisor.supervisor_id,p_employee_id:employeeId,p_attendance_date:todayISO(),
+   p_status:status,p_check_in:null,p_check_out:null,p_overtime_hours:Number(row.overtime_hours||0),p_advance_amount:Number(row.advance_amount||0),p_notes:row.notes||null
+  });
+  if(error)throw error;
+  row.status=status;renderToday();
+ }catch(e){alert("Could not mark attendance: "+rpcError(e));button.disabled=false;}
+}
+async function bulkMarkSiteDay(status){
+ if(state.supervisor.can_mark_today===false){alert("Your account does not have permission to mark attendance.");return;}
+ if(!state.todayRows.length){alert("No active employees are assigned to this site.");return;}
+ if(todayISO()!==dateISO(new Date())){alert("Only the current day can be marked.");return;}
+ const holiday=status==="HOLIDAY";
+ const defaultReason=holiday?"Public / festival holiday":"Weekly off";
+ const reason=prompt(holiday?"Holiday name / reason (e.g. Diwali):":"Weekly off note (optional):",defaultReason);
+ if(reason===null)return;
+ const count=state.todayRows.length;
+ if(!confirm(`Mark ${holiday?"HOLIDAY":"WEEKLY OFF"} for all ${count} employees at ${state.supervisor.project_site_name||"this site"} today? Existing attendance status for today will be replaced. Existing overtime and advance amounts will be preserved.`))return;
+ try{
+  const {data,error}=await sb.rpc("rpc_supervisor_bulk_mark_site_day",{
+   p_supervisor_id:state.supervisor.supervisor_id,p_attendance_date:todayISO(),p_status:status,p_reason:reason.trim()||defaultReason
+  });
+  if(error)throw error;
+  alert(`${status==="HOLIDAY"?"Holiday":"Weekly off"} saved for ${data?.marked_count??count} employees. Admin attendance and payroll records are updated.`);
+  await loadToday();
+ }catch(e){alert("Could not mark the site day: "+rpcError(e)+". Run the latest supervisor migration SQL first.");}
+}
+
+async function bulkClearSiteDay(status){
+ if(state.supervisor.can_mark_today===false){alert("Your account does not have permission to change attendance.");return;}
+ if(!state.todayRows.length){alert("No active employees are assigned to this site.");return;}
+ const label=status==="HOLIDAY"?"Holiday":"Weekly Off";
+ if(!confirm(`Remove ${label} marking for all employees at ${state.supervisor.project_site_name||"this site"} today? Only employees currently marked ${label} will be cleared. Other attendance, overtime and advance values will remain unchanged.`))return;
+ try{
+  const {data,error}=await sb.rpc("rpc_supervisor_bulk_clear_site_day",{
+   p_supervisor_id:state.supervisor.supervisor_id,p_attendance_date:todayISO(),p_status:status
+  });
+  if(error)throw error;
+  alert(`${label} removed for ${data?.cleared_count??0} employees.`);
+  await loadToday();
+ }catch(e){alert("Could not remove the site marking: "+rpcError(e)+". Run the latest bulk holiday removal migration SQL first.");}
+}
+
+function openEmployeeProfile(employeeId){
+ const emp=state.employees.find(e=>String(e.id)===String(employeeId));if(!emp)return;
+ showPage("calendar");
+ $("calendarEmployee").value=employeeId;
+ state.month=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+ loadCalendar();
+}
+
+function openAttendanceModal(employeeId){
+ if(state.supervisor.can_mark_today===false){alert("Your account does not have permission to mark attendance.");return;}
+ const r=state.todayRows.find(x=>String(x.employee_id)===String(employeeId));
+ if(!r)return;
+ if(todayISO()!==dateISO(new Date())){alert("Only current-day attendance can be changed.");return;}
+ state.editingEmployeeId=employeeId;
+ $("attendanceModalTitle").textContent="Edit today's attendance";
+ $("attendanceModalEmployee").textContent=`${r.full_name} · ${state.supervisor.project_site_name||"Assigned site"} · ${niceDate(todayISO())}`;
+ $("editStatus").value=r.status||"P";
+ $("editCheckIn").value=(r.check_in||"").slice(0,5);
+ $("editCheckOut").value=(r.check_out||"").slice(0,5);
+ $("editOvertime").value=Number(r.overtime_hours||0);
+ $("editAdvance").value=Number(r.advance_amount||0);
+ $("editNotes").value=r.notes||"";
+ $("attendanceMessage").innerHTML="";
+ $("attendanceModal").classList.remove("hidden");
+}
+function closeAttendanceModal(){
+ if(state.forcePasswordChange)return;
+ $("attendanceModal").classList.add("hidden");
+ state.editingEmployeeId=null;
+}
+async function saveAttendanceEdit(){
+ const employeeId=state.editingEmployeeId;
+ if(!employeeId)return;
+ if(todayISO()!==dateISO(new Date())){notify("attendanceMessage","Only today's attendance can be changed.");return;}
+ const btn=$("saveAttendanceBtn");btn.disabled=true;btn.textContent="Saving…";
+ try{
+  const {error}=await sb.rpc("rpc_supervisor_mark_attendance",{
+   p_supervisor_id:state.supervisor.supervisor_id,p_employee_id:employeeId,p_attendance_date:todayISO(),
+   p_status:$("editStatus").value,p_check_in:$("editCheckIn").value||null,p_check_out:$("editCheckOut").value||null,
+   p_overtime_hours:Number($("editOvertime").value||0),p_advance_amount:Number($("editAdvance").value||0),p_notes:$("editNotes").value.trim()||null
+  });
+  if(error)throw error;
+  $("attendanceModal").classList.add("hidden");state.editingEmployeeId=null;
+  await loadToday();
+ }catch(e){notify("attendanceMessage",rpcError(e));}
+ finally{btn.disabled=false;btn.textContent="Save today's attendance";}
+}
+
+function downloadToday(){
+ const rows=state.todayRows;if(!rows.length){alert("No site employees found.");return;}
+ const csv=[["Employee code","Employee","Phone","Designation","Site","Date","Status","Check in","Check out","Overtime hours","Advance ₹","Notes"],
+ ...rows.map(r=>[r.employee_code||"",r.full_name,r.phone,r.designation,state.supervisor.project_site_name,todayISO(),statusLabel(r.status),r.check_in||"",r.check_out||"",r.overtime_hours||0,r.notes||""])];
+ const content="\ufeff"+csv.map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+ const blob=new Blob([content],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=`${(state.supervisor.project_site_name||"site").replace(/[^a-z0-9]+/gi,"_")}_attendance_${todayISO()}.csv`;
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function printToday(){
+ if(!state.todayRows.length){alert("No site employees found.");return;}
+ const rows=state.todayRows.map(r=>`<tr><td>${esc(r.employee_code||"")}</td><td>${esc(r.full_name)}</td><td>${esc(r.phone||"")}</td><td>${esc(statusLabel(r.status))}</td><td>${esc(r.check_in||"—")}</td><td>${esc(r.check_out||"—")}</td><td>${esc(r.overtime_hours||0)}</td><td>₹${Number(r.advance_amount||0).toFixed(2)}</td></tr>`).join("");
+ const w=window.open("","_blank");
+ if(!w){alert("Allow pop-ups to print the report.");return;}
+ w.document.write(`<!doctype html><html><head><title>Site attendance report</title><style>body{font:14px Arial;padding:25px;color:#172033}h1{font-size:22px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px;text-align:left}th{background:#f2f5fa}</style></head><body><h1>${esc(state.supervisor.project_site_name)} — Attendance report</h1><p>${esc(niceDate(todayISO()))}</p><p>Total: ${state.todayRows.length} · Present: ${state.todayRows.filter(r=>presentStatus(r.status)).length} · Absent: ${state.todayRows.filter(r=>r.status==="A").length} · Not marked: ${state.todayRows.filter(r=>!r.status).length}</p><table><thead><tr><th>Code</th><th>Employee</th><th>Phone</th><th>Status</th><th>In</th><th>Out</th><th>OT</th><th>Advance ₹</th></tr></thead><tbody>${rows}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);
+ w.document.close();
+}
+function showPage(page, push=true){
+ if(push && state.page && state.page!==page){state.navigationStack.push(state.page);if(state.navigationStack.length>20)state.navigationStack.shift();}
+ state.page=page;["today","past","employees","calendar","requests"].forEach(p=>{$(p+"Page")?.classList.toggle("hidden",p!==page);document.querySelector(`.mobile-nav [data-page="${p}"]`)?.classList.toggle("active",p===page)});
+ if(page==="calendar"&&$("calendarEmployee").value)loadCalendar();
+ if(page==="employees")renderAllEmployees();
+ if(page==="requests")renderSelectedRequestPreview();
+}
+function goBack(){const previous=state.navigationStack.pop()||"today";showPage(previous,false);}
+
+function shiftMonth(delta){
+ state.month=new Date(state.month.getFullYear(),state.month.getMonth()+delta,1);
+ loadCalendar();
+}
+async function loadCalendar(){
+ const employeeId=$("calendarEmployee").value;
+ if(!employeeId){$("calendarGrid").innerHTML="";$("calendarRows").innerHTML='<tr><td colspan="8" class="empty">Select an employee.</td></tr>';$("calendarSummary").textContent="";$("calendarTitle").textContent="Select employee";return;}
+ $("calendarGrid").innerHTML='<div class="loader"></div>';
+ const monthStart=dateISO(state.month);
+ try{
+  const {data,error}=await sb.rpc("rpc_supervisor_employee_calendar",{p_supervisor_id:state.supervisor.supervisor_id,p_employee_id:employeeId,p_month_start:monthStart});
+  if(error)throw error;
+  state.calendarRows=Array.isArray(data?.records)?data.records:[];
+  renderCalendar();
+ }catch(e){$("calendarGrid").innerHTML=`<div class="empty">${esc(rpcError(e))}<br><small>Required SQL RPC: rpc_supervisor_employee_calendar</small></div>`;}
+}
+function renderCalendar(){
+ const y=state.month.getFullYear(),m=state.month.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+ $("calendarTitle").textContent=state.month.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+ const map=new Map(state.calendarRows.map(r=>[String(r.attendance_date).slice(0,10),r]));
+ const heads=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(x=>`<div class="weekday">${x}</div>`).join("");
+ let cells=Array(first).fill('<div class="cal-day blank"></div>').join("");
+ for(let d=1;d<=days;d++){
+  const iso=dateISO(new Date(y,m,d)),r=map.get(iso),s=r?.status||"",today=iso===todayISO();
+  const selected=state.selectedPastDates.has(iso),past=iso<todayISO();
+  cells+=`<div class="cal-day ${today?"today":""} ${r?"has-record":""} ${past?"past-select":""} ${selected?"selected-request":""}" title="${esc(s?statusLabel(s):"No attendance record")}" onclick="${past?`togglePastDate('${iso}')`:`showCalendarDay('${iso}')`}"><div class="num">${d}</div><span class="mark ${statusClass(s)}">${s?statusLabel(s):"—"}</span>${r?.overtime_hours?`<div class="small muted">OT ${esc(r.overtime_hours)}h</div>`:""}${past?`<span class="select-tag">${selected?"✓ Selected":"Tap to select"}</span>`:""}</div>`;
+ }
+ $("calendarGrid").innerHTML=heads+cells;
+ const emp=state.employees.find(e=>String(e.id)===$("calendarEmployee").value);
+ $("employeeProfileCard").classList.remove("hidden");
+ $("employeeProfileCard").innerHTML=`<div class="person"><div class="avatar">${emp?.profile_pic_url?`<img src="${esc(emp.profile_pic_url)}" alt="">`:esc((emp?.full_name||"?").slice(0,1).toUpperCase())}</div><div><strong>${esc(emp?.full_name||"Employee")}</strong><small>${esc(emp?.employee_code||"")}${emp?.designation?" · "+esc(emp.designation):""} ${emp?.phone?" · "+callButton(emp.phone,"☎ Call"):""}</small></div></div><div class="small muted" style="margin-top:8px">Attendance history for this assigned employee. Previous dates are view-only.</div>`;
+ const count=s=>state.calendarRows.filter(r=>r.status===s).length;
+ const present=state.calendarRows.filter(r=>presentStatus(r.status)).length;
+ const absent=count("A"),half=count("HALF"),off=count("OFF"),leave=count("PL"),holiday=count("HOLIDAY"),ot=count("OT"),otHours=state.calendarRows.reduce((n,r)=>n+Number(r.overtime_hours||0),0);
+ const paid=count("P")+count("P_HALF")*1.5+count("P_P")*2+count("OT")+half*.5+holiday;
+ $("calendarSummary").textContent=`${emp?.full_name||"Employee"} · ${state.month.toLocaleDateString(undefined,{month:"long",year:"numeric"})} · Recorded days: ${state.calendarRows.length} · Paid-day equivalent: ${paid.toFixed(1)} · Overtime: ${otHours.toFixed(2)} hours`;
+ $("calendarStats").innerHTML=[[present,"Present"],[absent,"Absent"],[half,"Half day"],[ot,"Overtime"],[off,"Weekly off"],[leave,"Paid leave"],[holiday,"Holidays"],[paid.toFixed(1),"Paid-day equivalent"],[otHours.toFixed(2)+"h","Total OT hours"]].map(([v,l])=>`<div class="calendar-stat"><b>${v}</b><span>${l}</span></div>`).join("");
+ $("calendarRows").innerHTML=state.calendarRows.length?state.calendarRows.slice().sort((a,b)=>String(b.attendance_date).localeCompare(String(a.attendance_date))).map(r=>`<tr><td>${niceDate(r.attendance_date)}</td><td><span class="pill ${statusClass(r.status)}">${statusLabel(r.status)}</span></td><td>${esc(r.check_in||"—")}</td><td>${esc(r.check_out||"—")}</td><td>${esc(r.overtime_hours||0)}</td><td>₹${Number(r.advance_amount||0).toFixed(2)}</td><td>${esc(r.notes||"—")}</td><td>${String(r.attendance_date).slice(0,10)<todayISO()?"View only · Admin approval required":"Current day only"}</td></tr>`).join(""):'<tr><td colspan="8" class="empty">No attendance records for this month.</td></tr>';
+ updateSelectedDateUI();
+}
+async function loadEmployeeDateAttendance(){
+ const date=$("employeeAttendanceDate")?.value;
+ const panel=$("employeeDateAttendancePanel");
+ if(!date){panel?.classList.add("hidden");state.employeeDateRows=[];state.employeeDate=null;return;}
+ if(date>=todayISO()){alert("Choose a past date. Today's attendance is shown on the Today tab.");$("employeeAttendanceDate").value="";panel?.classList.add("hidden");return;}
+ panel?.classList.remove("hidden");
+ $("employeeDateAttendanceTitle").textContent=`Attendance · ${niceDate(date)}`;
+ $("employeeDateAttendanceMessage").textContent="Loading attendance…";
+ $("employeeDateAttendanceRows").innerHTML='<div class="loader"></div>';
+ try{
+  await refreshSupervisorAssignment();
+  const {data,error}=await sb.rpc("rpc_supervisor_site_attendance_by_date",{p_supervisor_id:state.supervisor.supervisor_id,p_attendance_date:date});
+  if(error)throw error;
+  if(!Array.isArray(data?.records))throw new Error(data?.message||"Attendance records were not returned.");
+  state.employeeDate=date;
+  state.employeeDateRows=data.records.map(r=>({...r,status:r.status==="UNMARKED"?null:r.status}));
+  const rows=state.employeeDateRows;
+  $("empDateTotal").textContent=rows.length;
+  $("empDatePresent").textContent=rows.filter(r=>presentStatus(r.status)).length;
+  $("empDateAbsent").textContent=rows.filter(r=>r.status==="A").length;
+  $("empDateHalf").textContent=rows.filter(r=>r.status==="HALF").length;
+  $("empDateOT").textContent=rows.filter(r=>r.status==="OT").length;
+  $("empDateOff").textContent=rows.filter(r=>["OFF","HOLIDAY","PL"].includes(r.status)).length;
+  $("empDateUnmarked").textContent=rows.filter(r=>!r.status).length;
+  $("employeeDateAttendanceMessage").textContent=`${rows.length} employees · ${state.supervisor.project_site_name||"Assigned project site"} · View only`;
+  renderEmployeeDateAttendance();
+ }catch(e){
+  state.employeeDateRows=[];state.employeeDate=null;
+  $("employeeDateAttendanceMessage").textContent="Could not load attendance.";
+  $("employeeDateAttendanceRows").innerHTML=`<div class="error">${esc(rpcError(e))}<br><small>Required SQL RPC: rpc_supervisor_site_attendance_by_date</small></div>`;
+ }
+}
+
+function renderEmployeeDateAttendance(){
+ const host=$("employeeDateAttendanceRows");if(!host)return;
+ const q=($("allEmployeeSearch")?.value||"").trim().toLowerCase();
+ const list=state.employeeDateRows.filter(r=>(r.full_name||"").toLowerCase().includes(q)||(r.employee_code||"").toLowerCase().includes(q));
+ host.innerHTML=list.length?`<div class="site-history-list">${list.map(r=>`<article class="daily-employee-card" style="margin-bottom:10px">
+  <div class="daily-employee-top"><div class="person"><div class="avatar">${r.profile_pic_url?`<img loading="lazy" src="${esc(r.profile_pic_url)}" alt="">`:esc((r.full_name||"?").slice(0,1).toUpperCase())}</div><div><strong>${esc(r.full_name||"Employee")}</strong><small>${esc(r.employee_code||"")}${r.designation?" · "+esc(r.designation):""}</small>${r.phone?callButton(r.phone,"☎ Call"):""}</div></div><span class="pill ${statusClass(r.status)}">${statusLabel(r.status)}</span></div>
+  <div class="daily-employee-bottom"><div class="daily-meta"><span>Check in <b>${esc(r.check_in||"—")}</b></span><span>Check out <b>${esc(r.check_out||"—")}</b></span><span>OT <b>${Number(r.overtime_hours||0)}h</b></span><span>Advance <b>₹${Number(r.advance_amount||0).toFixed(2)}</b></span></div><div class="small muted">Past record · View only</div></div>
+ </article>`).join("")}</div>`:'<div class="empty">No employees match this search.</div>';
+}
+
+function renderAllEmployees(){
+ const q=($("allEmployeeSearch")?.value||"").toLowerCase();
+ const list=state.employees.filter(e=>[e.full_name,e.employee_code,e.phone,e.designation].some(v=>String(v||"").toLowerCase().includes(q)));
+ if($("allEmployeeCount"))$("allEmployeeCount").textContent=`${list.length} employees`;
+ if(!$("allEmployeeRows"))return;
+ $("allEmployeeRows").innerHTML=list.length?list.map(e=>{const t=state.todayRows.find(r=>String(r.employee_id)===String(e.id));return `<tr><td><div class="person"><div class="avatar">${e.profile_pic_url?`<img src="${esc(e.profile_pic_url)}" alt="">`:esc((e.full_name||"?").slice(0,1).toUpperCase())}</div><div><strong>${esc(e.full_name||"Employee")}</strong><small>${esc(e.employee_code||"")}</small></div></div></td><td>${e.phone?callButton(e.phone,"☎ Call"):"—"}</td><td>${esc(e.designation||"—")}</td><td><span class="pill ${statusClass(t?.status)}">${statusLabel(t?.status)}</span></td><td><button class="btn secondary" onclick="openEmployeeHistory('${esc(e.id)}')">Attendance history</button></td></tr>`}).join(""):'<tr><td colspan="5" class="empty">No employees found.</td></tr>';
+}
+function openEmployeeHistory(employeeId){
+ state.calendarEmployeeId=employeeId;state.selectedPastDates.clear();
+ $("calendarEmployee").value=employeeId;state.month=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+ showPage("calendar");
+}
+function togglePastDate(iso){
+ if(iso>=todayISO())return;
+ if(state.selectedPastDates.has(iso))state.selectedPastDates.delete(iso);else state.selectedPastDates.add(iso);
+ renderCalendar();
+}
+function clearSelectedDates(){state.selectedPastDates.clear();renderCalendar();}
+function updateSelectedDateUI(){
+ const n=state.selectedPastDates.size;
+ if($("selectedDateCount"))$("selectedDateCount").textContent=`${n} past date${n===1?"":"s"} selected`;
+ if($("requestSelectedBtn"))$("requestSelectedBtn").disabled=!n;
+}
+function renderSelectedRequestPreview(){
+ const selected=$("calendarEmployee"); const emp=state.employees.find(e=>selected && String(e.id)===String(selected.value));
+ $("requestEmployeeName").textContent=emp?.full_name||"No employee selected";
+ $("requestDateList").textContent=state.selectedPastDates.size?[...state.selectedPastDates].sort().map(niceDate).join(" · "):"Select one or more past dates from the employee calendar.";
+}
+function openSelectedDateRequest(){
+ if(!$("calendarEmployee")||!$("calendarEmployee").value||!state.selectedPastDates.size){alert("Select an employee and at least one past date.");return;}
+ showPage("requests");
+}
+async function submitSelectedCorrectionRequests(){
+ const employeeId=$("calendarEmployee").value,dates=[...state.selectedPastDates].sort(),reason=$("requestReason").value.trim();
+ if(!employeeId||!dates.length){notify("requestMessage","Select an employee and one or more past dates.");return;}
+ if(dates.some(d=>d>=todayISO())){notify("requestMessage","Only past dates can be requested.");return;}
+ if(reason.length<5){notify("requestMessage","Please provide a reason of at least 5 characters.");return;}
+ const btn=$("requestBtn");btn.disabled=true;btn.textContent="Sending requests…";
+ try{
+  const {data,error}=await sb.rpc("rpc_supervisor_request_past_edits_batch",{p_supervisor_id:state.supervisor.supervisor_id,p_employee_id:employeeId,p_attendance_dates:dates,p_requested_status:$("requestStatus").value,p_reason:reason});
+  if(error)throw error;
+  notify("requestMessage",data?.message||`${dates.length} correction request(s) sent to Admin.`,true);
+  state.selectedPastDates.clear();$("requestReason").value="";updateSelectedDateUI();renderSelectedRequestPreview();
+ }catch(e){notify("requestMessage",rpcError(e));}
+ finally{btn.disabled=false;btn.textContent="Send selected dates to Admin";}
+}
+
+function showCalendarDay(iso){
+ const r=state.calendarRows.find(x=>String(x.attendance_date).slice(0,10)===iso);
+ if(!r){alert(`${niceDate(iso)}: No attendance record.`);return;}
+ alert(`${niceDate(iso)}\nStatus: ${statusLabel(r.status)}\nCheck-in: ${r.check_in||"—"}\nCheck-out: ${r.check_out||"—"}\nOvertime: ${r.overtime_hours||0} hours\nAdvance: ₹${Number(r.advance_amount||0).toFixed(2)}\nNotes: ${r.notes||"—"}\n\n${iso<todayISO()?"Historical record · View only":"Current day · Attendance can be marked from Today"}`);
+}
+function printCalendar(){
+ const employee=state.employees.find(e=>$("calendarEmployee") && String(e.id)===$("calendarEmployee").value);
+ if(!employee){alert("Select an employee first.");return;}
+ const rows=state.calendarRows.slice().sort((a,b)=>String(a.attendance_date).localeCompare(String(b.attendance_date))).map(r=>`<tr><td>${esc(niceDate(r.attendance_date))}</td><td>${esc(statusLabel(r.status))}</td><td>${esc(r.check_in||"—")}</td><td>${esc(r.check_out||"—")}</td><td>${esc(r.overtime_hours||0)}</td><td>₹${Number(r.advance_amount||0).toFixed(2)}</td><td>${esc(r.notes||"—")}</td></tr>`).join("");
+ const w=window.open("","_blank");if(!w){alert("Allow pop-ups to print the report.");return;}
+ w.document.write(`<!doctype html><html><head><title>Employee attendance report</title><style>body{font:13px Arial;padding:24px;color:#172033}h1{font-size:21px;margin-bottom:5px}.muted{color:#667085}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #dce1e8;padding:8px;text-align:left}th{background:#f1f4f8} .summary{padding:12px;background:#f7f9fc;border:1px solid #e3e8ef;margin-top:14px}</style></head><body><h1>Employee Attendance Report</h1><div class="muted">${esc(employee.full_name)} · ${esc(employee.employee_code||"")} · ${esc(state.supervisor.project_site_name||"")}</div><div class="summary">${esc(state.month.toLocaleDateString(undefined,{month:"long",year:"numeric"}))} · ${esc($("calendarSummary").textContent)}</div><table><thead><tr><th>Date</th><th>Status</th><th>Check-in</th><th>Check-out</th><th>OT hours</th><th>Advance ₹</th><th>Notes</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No attendance records</td></tr>'}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
+}
+function downloadCalendar(){
+ if(!state.calendarRows.length){alert("No attendance records to download for this month.");return;}
+ const employee=state.employees.find(e=>$("calendarEmployee") && String(e.id)===$("calendarEmployee").value);
+ const csv=[["Employee","Date","Status","Check in","Check out","Overtime hours","Advance ₹","Notes"],
+ ...state.calendarRows.map(r=>[employee?.full_name||"",r.attendance_date,statusLabel(r.status),r.check_in||"",r.check_out||"",r.overtime_hours||0,r.advance_amount||0,r.notes||""])];
+ const content="\ufeff"+csv.map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+ const blob=new Blob([content],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=`${(employee?.full_name||"employee").replace(/[^a-z0-9]+/gi,"_")}_attendance_${dateISO(state.month)}.csv`;
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function openPasswordModal(force=false){
+ state.forcePasswordChange=!!force;
+ $("passwordModal").classList.remove("hidden");
+ $("passwordMessage").innerHTML="";
+ $("oldPassword").disabled=false;
+ $("passwordModal").querySelector(".modal-foot button.ghost").classList.toggle("hidden",state.forcePasswordChange);
+ $("passwordModal").querySelector("h3").textContent=state.forcePasswordChange?"Set your new password":"Change password";
+}
+function closePasswordModal(){
+ if(state.forcePasswordChange)return;
+ $("passwordModal").classList.add("hidden");
+}
+async function changePassword(){
+ const old=$("oldPassword").value,n=$("newPassword").value,c=$("confirmPassword").value;
+ if(!old){notify("passwordMessage","Enter your current password.");return;}
+ if(n.length<6){notify("passwordMessage","New password must be at least 6 characters.");return;}
+ if(n!==c){notify("passwordMessage","New passwords do not match.");return;}
+ if(n===old){notify("passwordMessage","Choose a password different from your current password.");return;}
+ const saveBtn=$("passwordModal").querySelector(".modal-foot .btn:not(.ghost)");
+ saveBtn.disabled=true;saveBtn.textContent="Saving…";
+ try{
+  const {data,error}=await sb.rpc("rpc_supervisor_change_password",{p_supervisor_id:state.supervisor.supervisor_id,p_old_password:old,p_new_password:n});
+  if(error)throw error;
+  state.supervisor.must_change_password=false;
+  localStorage.setItem("wf_supervisor_session",JSON.stringify(state.supervisor));
+  notify("passwordMessage",data?.message||"Password updated successfully.",true);
+  $("oldPassword").value=$("newPassword").value=$("confirmPassword").value="";
+  state.forcePasswordChange=false;
+  setTimeout(()=>$("passwordModal").classList.add("hidden"),700);
+ }catch(e){notify("passwordMessage",rpcError(e));}
+ finally{saveBtn.disabled=false;saveBtn.textContent="Save password";}
+}
+function logout(){localStorage.removeItem("wf_supervisor_session");state.supervisor=null;location.reload();}
+(async function restore(){
+ try{
+  const saved=JSON.parse(localStorage.getItem("wf_supervisor_session")||"null");
+  if(saved?.supervisor_id&&saved?.organization_id&&saved?.project_site_id){
+   state.supervisor=saved;await startApp();
+  }else if(saved){localStorage.removeItem("wf_supervisor_session");}
+ }catch(e){localStorage.removeItem("wf_supervisor_session");}
+})();
+
+// Keep the supervisor session aligned with Admin changes (site reassignment,
+// site deactivation, or supervisor deactivation) without requiring re-login.
+let supervisorRefreshBusy=false;
+async function syncSupervisorSession(){
+ if(!state.supervisor||supervisorRefreshBusy||document.hidden)return;
+ supervisorRefreshBusy=true;
+ try{
+  const oldSite=String(state.supervisor.project_site_id||"");
+  await refreshSupervisorAssignment();
+  const newSite=String(state.supervisor.project_site_id||"");
+  if(oldSite!==newSite||state.page==="today")await loadToday();
+ }catch(e){/* refreshSupervisorAssignment displays the access message */}
+ finally{supervisorRefreshBusy=false;}
+}
+setInterval(syncSupervisorSession,60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncSupervisorSession();});
+</script>
+</body>
+</html>
