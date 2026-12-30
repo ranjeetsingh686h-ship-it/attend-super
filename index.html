@@ -25,6 +25,37 @@
 @media(max-width:850px){.layout{padding:13px 10px calc(95px + env(safe-area-inset-bottom))}.welcome{margin-bottom:14px}.welcome h1{font-size:21px}.stats{gap:8px;margin-bottom:13px}.stat{border-radius:14px;padding:11px}.stat .v{font-size:21px}.panel{border-radius:16px;margin-bottom:13px}.panel-head{padding:13px;gap:10px}.panel-head h2{font-size:15px}.panel-head .toolbar{width:100%;display:grid;grid-template-columns:1fr 1fr}.panel-head .toolbar input,.panel-head .toolbar select{width:100%;min-width:0}.panel-head .toolbar .btn{font-size:11px;padding:9px 7px}.table-wrap{overflow:visible}#todayPage .table-wrap table{min-width:0}#todayPage .table-wrap thead{display:none}#todayPage .table-wrap tbody{display:grid;gap:8px;padding:8px}#todayPage .daily-row{display:block}#todayPage .daily-row td{display:block;width:100%;padding:0!important}.daily-employee-card{padding:11px;border-radius:14px;gap:10px}.daily-quick-grid{gap:6px}.daily-mark{min-height:57px;border-radius:11px}.daily-mark b{font-size:18px}.daily-mark span{font-size:9px}.daily-meta{gap:9px}.daily-employee-bottom{align-items:flex-start}.daily-actions{width:100%}.daily-actions button{flex:1}}
 @media(max-width:380px){.daily-employee-card{padding:9px}.daily-mark{min-height:53px}.daily-quick-grid{gap:5px}.daily-mark span{font-size:8px}.daily-employee-top .person strong{font-size:13px}.daily-actions button{font-size:10px;padding:8px 6px}}
 
+
+.footer-credit{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;
+  padding:10px 12px 14px;font-size:11px;color:#64748B;text-align:center;
+}
+.footer-credit b{color:#244FAD}
+.contact-actions{display:inline-flex;align-items:center;gap:7px}
+.contact-actions a{
+  width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;
+  background:#E2ECFF;color:#1D4ED8;border-radius:9px;text-decoration:none;transition:.2s;
+}
+.contact-actions a:hover{background:#CFE0FF;transform:translateY(-2px)}
+.contact-actions svg{width:16px;height:16px}
+
+/* Compact, unobtrusive credit at the bottom-right */
+.footer-credit{
+  position:fixed;right:10px;left:auto;bottom:8px;z-index:20;
+  display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px;
+  padding:2px 4px;font-size:9px;line-height:1.2;color:#64748B;
+  text-align:right;background:transparent!important;border:0!important;
+  border-radius:0;box-shadow:none!important;backdrop-filter:none!important;
+}
+.footer-credit b{color:#244FAD}
+.footer-credit .contact-actions{gap:4px}
+.footer-credit .contact-actions a{
+  width:21px;height:21px;background:transparent;color:#64748B;
+  border-radius:5px;
+}
+.footer-credit .contact-actions a:hover{background:#E2ECFF;color:#1D4ED8;transform:translateY(-1px)}
+.footer-credit .contact-actions svg{width:12px;height:12px}
+@media(max-width:850px){.footer-credit{right:8px;left:auto;bottom:68px;font-size:8px;padding:1px 3px}}
 </style>
 </head>
 <body>
@@ -112,7 +143,21 @@
   </main>
   <nav class="mobile-nav"><button class="active" data-page="today" onclick="showPage('today')"><span>▦</span>Today</button><button data-page="employees" onclick="showPage('employees')"><span>♙</span>Employees</button><button data-page="calendar" onclick="showPage('calendar')"><span>▣</span>Calendar</button><button data-page="requests" onclick="showPage('requests')"><span>✉</span>Requests</button></nav>
 </div>
-<div class="footer-credit">Created by <b>Taushif</b> · <a href="tel:6386011663" aria-label="Call Taushif">Contact Taushif</a></div>
+<footer class="footer-credit">
+  Created by <b>Taushif</b> · Contact Taushif
+  <span class="contact-actions">
+    <a href="tel:+916386011663" aria-label="Call Taushif" title="Call Taushif">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.74a16 16 0 0 0 6 6l1.28-1.28a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92z"/>
+      </svg>
+    </a>
+    <a href="mailto:taushifansari98@gmail.com" aria-label="Email Taushif" title="Email Taushif">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>
+      </svg>
+    </a>
+  </span>
+</footer>
 
 
 <div id="attendanceModal" class="modal-back hidden">
