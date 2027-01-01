@@ -82,7 +82,7 @@
   <main class="layout">
     <section class="welcome">
       <div><h1 id="hello">Good day</h1><p id="subline">Your assigned project attendance overview.</p></div>
-      <div class="toolbar"><button class="btn secondary" onclick="showPage('employees')">All employees</button><button class="btn secondary" onclick="loadToday()">↻ Refresh</button><button class="btn" onclick="downloadToday()">↓ Download today's report</button><button class="btn secondary" onclick="printToday()">Print / PDF</button></div>
+      <div class="toolbar"><button class="btn secondary" onclick="showPage('employees')">All employees</button><button class="btn secondary" onclick="loadToday()">↻ Refresh</button><button class="btn" onclick="downloadToday()">↓ Download today's report</button><button class="btn secondary" onclick="openWorkReport()">＋ Add work report for today</button><button class="btn secondary" onclick="printToday()">Print / PDF</button></div>
     </section>
     <section class="stats">
       <div class="stat"><div class="k">SITE EMPLOYEES</div><div class="v" id="totalCount">—</div><div class="hint">Active assigned employees</div></div>
@@ -99,7 +99,7 @@
         </div>
         <div class="table-wrap"><table><thead><tr><th>Employee</th><th>Phone</th><th>Today's status</th><th>Check in</th><th>Check out</th><th>OT hours</th><th>Advance ₹</th><th>Quick mark</th><th>Call</th><th>Details</th></tr></thead><tbody id="todayRows"><tr><td colspan="10"><div class="loader"></div></td></tr></tbody></table></div>
       </div>
-      <div class="small muted" style="padding:0 3px">You can mark today's attendance only when it has not already been marked by another supervisor. The first supervisor to mark an employee owns that record for today. Contact that supervisor for any correction.</div>
+      <div id="todayWorkReportView" class="profile-card" style="margin-top:12px"><b>Today's work report</b><div class="small muted">No work report added yet.</div></div><div class="small muted" style="padding:0 3px">You can mark today's attendance only when it has not already been marked by another supervisor. The first supervisor to mark an employee owns that record for today. Contact that supervisor for any correction.</div>
     </section>
 
     <section id="employeesPage" class="hidden">
@@ -189,7 +189,7 @@ const sb = supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
 
 const state = {
- supervisor:null,employees:[],todayRows:[],
+ supervisor:null,org:null,employees:[],todayRows:[],
  month:new Date(new Date().getFullYear(),new Date().getMonth(),1),
  calendarRows:[],page:"today",editingEmployeeId:null,forcePasswordChange:false,selectedPastDates:new Set(),calendarEmployeeId:null
 };
@@ -237,6 +237,7 @@ async function refreshSupervisorAssignment(){
 
 async function startApp(){
  await refreshSupervisorAssignment();
+ await loadSupervisorOrg();
  $("loginScreen").classList.add("hidden");$("app").classList.remove("hidden");
  $("hello").textContent=`Hello, ${state.supervisor.full_name||state.supervisor.username}`;
  $("siteChip").textContent=state.supervisor.project_site_name||"Assigned project site";
@@ -288,7 +289,7 @@ async function loadToday(){
   if(error)throw error;
   state.todayRows=Array.isArray(data?.records)?data.records.map(r=>({...r,status:r.status==="UNMARKED"?null:r.status})):[];
   state.employees=state.todayRows.map(r=>({id:r.employee_id,employee_code:r.employee_code,full_name:r.full_name,phone:r.phone,designation:r.designation,profile_pic_url:r.profile_pic_url}));
-  fillEmployeeSelects();renderToday();renderAllEmployees();
+  fillEmployeeSelects();renderToday();renderAllEmployees();loadTodayWorkReport();
  }catch(e){$("todayRows").innerHTML=`<tr><td colspan="8" class="empty">${esc(rpcError(e))}<br><small>Required SQL RPC: rpc_supervisor_site_employees</small></td></tr>`;}
 }
 
@@ -304,7 +305,7 @@ function renderToday(){
  const absent=state.todayRows.filter(r=>r.status==="A").length;
  $("totalCount").textContent=state.todayRows.length;$("presentCount").textContent=present;$("absentCount").textContent=absent;$("unmarkedCount").textContent=state.todayRows.filter(r=>!r.status).length;
  $("todayRows").innerHTML=list.length?list.map(r=>`<tr class="daily-row"><td colspan="10"><article class="daily-employee-card">
- <div class="daily-employee-top"><div class="person"><div class="avatar">${r.profile_pic_url?`<img loading="lazy" src="${esc(r.profile_pic_url)}" alt="">`:esc((r.full_name||"?").slice(0,1).toUpperCase())}</div><div><strong>${esc(r.full_name)}</strong><small>${esc(r.employee_code||"")}${r.designation?" · "+esc(r.designation):""}</small>${r.phone?`<a class="daily-phone" href="tel:${esc(safePhone(r.phone))}">☎ ${esc(r.phone)}</a>`:""}</div></div><span class="pill ${statusClass(r.status)}">${statusLabel(r.status)}</span></div>
+ <div class="daily-employee-top"><div class="person"><div class="avatar">${r.profile_pic_url?`<img loading="lazy" src="${esc(r.profile_pic_url)}" alt="">`:esc((r.full_name||"?").slice(0,1).toUpperCase())}</div><div><strong>${esc(r.full_name)}</strong><small>${esc(r.designation||"—")}</small>${r.phone?`<a class="daily-phone" href="tel:${esc(safePhone(r.phone))}">☎ Call Now</a>`:""}</div></div><span class="pill ${statusClass(r.status)}">${statusLabel(r.status)}</span></div>
  ${supervisorAttendanceAuditHtml(r)}<div class="daily-mark-label">Mark today's attendance</div><div class="daily-quick-grid">
  <button class="daily-mark present ${r.status==='P'?'selected':''}" onclick="markQuickStatus('${esc(r.employee_id)}','P',this)" ${state.supervisor.can_mark_today===false?"disabled":""}><b>✓</b><span>Present</span></button>
  <button class="daily-mark absent ${r.status==='A'?'selected':''}" onclick="markQuickStatus('${esc(r.employee_id)}','A',this)" ${state.supervisor.can_mark_today===false?"disabled":""}><b>×</b><span>Absent</span></button>
@@ -413,15 +414,33 @@ async function saveAttendanceEdit(){
  finally{btn.disabled=false;btn.textContent="Save today's attendance";}
 }
 
-function downloadToday(){
- const rows=state.todayRows;if(!rows.length){alert("No site employees found.");return;}
- const csv=[["Employee code","Employee","Phone","Designation","Site","Date","Status","Check in","Check out","Overtime hours","Advance ₹","Notes"],
- ...rows.map(r=>[r.employee_code||"",r.full_name,r.phone,r.designation,state.supervisor.project_site_name,todayISO(),statusLabel(r.status),r.check_in||"",r.check_out||"",r.overtime_hours||0,r.notes||""])];
- const content="\ufeff"+csv.map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
- const blob=new Blob([content],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download=`${(state.supervisor.project_site_name||"site").replace(/[^a-z0-9]+/gi,"_")}_attendance_${todayISO()}.csv`;
- document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+async function loadSupervisorOrg(){
+ try{const {data,error}=await sb.from("organizations").select("name,address,phone,email,website,logo_url").eq("id",state.supervisor.organization_id).maybeSingle();if(error)throw error;state.org=data||{};}catch(e){console.warn("Company profile could not be loaded for PDF header",e);state.org={name:"Workforce"};}
 }
+async function addCompanyPdfHeader(doc,title,subtitle=""){
+ const W=doc.internal.pageSize.getWidth();const org=state.org||{};
+ doc.setFillColor(32,61,102);doc.rect(0,0,W,104,"F");
+ let left=40;
+ if(org.logo_url){try{const im=new Image();im.crossOrigin="anonymous";await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=reject;im.src=org.logo_url;});const c=document.createElement("canvas");c.width=im.naturalWidth||120;c.height=im.naturalHeight||120;c.getContext("2d").drawImage(im,0,0);doc.addImage(c.toDataURL("image/png"),"PNG",38,17,54,54);left=104;}catch(e){console.warn("Company logo could not be embedded",e);}}if(left===40){doc.setFillColor(255,255,255);doc.roundedRect(38,17,54,54,8,8,"F");doc.setTextColor(32,61,102);doc.setFont("helvetica","bold");doc.setFontSize(17);doc.text(String(org.name||"WF").trim().split(/\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase()||"WF",65,50,{align:"center"});}
+ doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(17);doc.text(String(org.name||"Workforce"),left,35);
+ doc.setFont("helvetica","normal");doc.setFontSize(8);const details=[org.address,org.phone,org.email,org.website].filter(Boolean).join(" | ");if(details)doc.text(doc.splitTextToSize(details,W-left-45).slice(0,2),left,51);
+ doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text(String(title||"REPORT"),left,84);if(subtitle){doc.setFont("helvetica","normal");doc.setFontSize(9);doc.text(String(subtitle),W-40,84,{align:"right"});}
+ doc.setTextColor(23,32,51);return 122;
+}
+
+async function downloadToday(){
+ if(!state.todayRows.length){alert("No site employees found.");return;}
+ const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:"pt",format:"a4"}); const W=doc.internal.pageSize.getWidth();
+ const headerY=await addCompanyPdfHeader(doc,"DAILY ATTENDANCE REPORT",`${state.supervisor.project_site_name||"Project Site"} · ${niceDate(todayISO())}`);
+ doc.setFontSize(10);doc.text(`Total: ${state.todayRows.length}   Present: ${state.todayRows.filter(r=>presentStatus(r.status)).length}   Absent: ${state.todayRows.filter(r=>r.status==="A").length}   Not marked: ${state.todayRows.filter(r=>!r.status).length}`,40,headerY);
+ doc.autoTable({startY:headerY+16,head:[["Worker name","Designation","Attendance"]],body:state.todayRows.map(r=>[r.full_name||"",r.designation||"",statusLabel(r.status)]),styles:{font:"helvetica",fontSize:9,cellPadding:7, textColor:[23,32,51]},headStyles:{fillColor:[32,61,102],textColor:255},alternateRowStyles:{fillColor:[246,248,252]},margin:{left:40,right:40}});
+ const report=await loadTodayWorkReport(); if(report?.body){let y=doc.lastAutoTable.finalY+24;if(y>730){doc.addPage();y=55;}doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text("TODAY'S WORK REPORT",40,y);doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text(doc.splitTextToSize(report.body,W-80),40,y+18);}
+ doc.setFontSize(8);doc.setTextColor(110);doc.text("Computer-generated attendance report",40,doc.internal.pageSize.getHeight()-22);doc.save(`attendance-${todayISO()}.pdf`);
+}
+async function loadTodayWorkReport(){try{const {data,error}=await sb.from("work_reports").select("id,body,report_date").eq("organization_id",state.supervisor.organization_id).eq("project_site_id",state.supervisor.project_site_id).eq("report_date",todayISO()).maybeSingle();if(error)throw error;const box=$("todayWorkReportView");if(box)box.innerHTML=`<b>Today's work report</b><div class="small" style="margin-top:5px;white-space:pre-wrap">${data?esc(data.body):"No work report added yet."}</div>`;return data;}catch(e){console.warn("Work report unavailable; apply the SQL setup included with this update.",e);return null;}}
+function openWorkReport(){const old=document.getElementById("workReportModal");if(old)old.remove();const m=document.createElement("div");m.id="workReportModal";m.className="modal-back";m.innerHTML=`<div class="modal"><h3>Add work report for today</h3><p class="small muted">Describe the work completed at ${esc(state.supervisor.project_site_name||"your site")}.</p><textarea id="workReportText" rows="6" placeholder="Write today's work details…" style="width:100%;border:1px solid var(--border);border-radius:12px;padding:11px"></textarea><div id="workReportMessage"></div><div class="modal-foot"><button class="btn ghost" onclick="document.getElementById('workReportModal').remove()">Cancel</button><button class="btn" onclick="saveWorkReport()">Save report</button></div></div>`;document.body.appendChild(m);loadTodayWorkReport().then(r=>{if(r&&document.getElementById("workReportText"))document.getElementById("workReportText").value=r.body||"";});}
+async function saveWorkReport(){const body=$("workReportText").value.trim();if(!body){notify("workReportMessage","Please enter work details.");return;}try{const payload={organization_id:state.supervisor.organization_id,project_site_id:state.supervisor.project_site_id,report_date:todayISO(),body,created_by:state.supervisor.supervisor_id};const {error}=await sb.from("work_reports").upsert(payload,{onConflict:"organization_id,project_site_id,report_date"});if(error)throw error;$("workReportModal").remove();await loadTodayWorkReport();alert("Today's work report saved.");}catch(e){notify("workReportMessage",rpcError(e)+". Ensure the work_reports SQL table is installed.");}}
 /* In-page PDF preview, native sharing and direct download. */
 let __activePdfBlob = null, __activePdfName = "statement.pdf", __activePdfHtml = "";
 function openSlipPreview(html, fileName = "statement.pdf") {
@@ -487,10 +506,10 @@ async function shareActivePDF() {
   } catch(e) { if(e.name==="AbortError"){if(status)status.textContent="Sharing cancelled.";return;} if(status)status.textContent=e.message||"Could not share PDF."; if(typeof showError==="function")showError(e.message||"Could not share PDF"); }
 }
 
-function printToday(){
+async function printToday(){
   if(!state.todayRows.length){alert("No site employees found.");return;}
-  const rows=state.todayRows.map(r=>`<tr><td>${esc(r.employee_code||"")}</td><td>${esc(r.full_name)}</td><td>${esc(r.phone||"")}</td><td>${esc(statusLabel(r.status))}</td><td>${esc(r.check_in||"—")}</td><td>${esc(r.check_out||"—")}</td><td>${esc(r.overtime_hours||0)}</td><td>INR ${Number(r.advance_amount||0).toFixed(2)}</td></tr>`).join("");
-  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Site attendance report</title><style>body{font:14px Arial;padding:25px;color:#172033}.sheet{background:#fff;padding:24px}h1{font-size:22px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px;text-align:left}th{background:#f2f5fa}</style></head><body><main class="sheet"><h1>${esc(state.supervisor.project_site_name)} — Attendance report</h1><p>${esc(niceDate(todayISO()))}</p><p>Total: ${state.todayRows.length} · Present: ${state.todayRows.filter(r=>presentStatus(r.status)).length} · Absent: ${state.todayRows.filter(r=>r.status==="A").length} · Not marked: ${state.todayRows.filter(r=>!r.status).length}</p><table><thead><tr><th>Code</th><th>Employee</th><th>Phone</th><th>Status</th><th>In</th><th>Out</th><th>OT</th><th>Advance</th></tr></thead><tbody>${rows}</tbody></table></main></body></html>`;
+  const rows=state.todayRows.map(r=>`<tr><td>${esc(r.full_name)}</td><td>${esc(r.designation||"—")}</td><td>${esc(statusLabel(r.status))}</td></tr>`).join("");
+  const work=await loadTodayWorkReport(); const org=state.org||{};const logo=org.logo_url?`<img crossorigin="anonymous" src="${esc(org.logo_url)}" style="width:64px;height:64px;object-fit:contain" />`:`<b class="logo">${esc((org.name||"WF").slice(0,2).toUpperCase())}</b>`; const html=`<!doctype html><html><head><meta charset="utf-8"><title>Site attendance report</title><style>body{font:14px Arial;padding:25px;color:#172033}.sheet{background:#fff;padding:24px}.company{display:flex;align-items:center;gap:15px;border-bottom:3px solid #203d66;padding-bottom:15px;margin-bottom:20px}.company h1{font-size:21px;margin:0 0 5px;color:#203d66}.company p{font-size:10px;color:#66758a;margin:0;line-height:1.5}.logo{width:64px;height:64px;display:grid;place-items:center;background:#203d66;color:white;border-radius:10px}h2{font-size:17px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px;text-align:left}th{background:#f2f5fa}</style></head><body><main class="sheet"><header class="company">${logo}<div><h1>${esc(org.name||"Workforce")}</h1><p>${esc(org.address||"")}${org.phone?" · "+esc(org.phone):""}${org.email?" · "+esc(org.email):""}${org.website?" · "+esc(org.website):""}</p></div></header><h2>${esc(state.supervisor.project_site_name)} — Attendance report</h2><p>${esc(niceDate(todayISO()))}</p><p>Total: ${state.todayRows.length} · Present: ${state.todayRows.filter(r=>presentStatus(r.status)).length} · Absent: ${state.todayRows.filter(r=>r.status==="A").length} · Not marked: ${state.todayRows.filter(r=>!r.status).length}</p><table><thead><tr><th>Worker name</th><th>Designation</th><th>Attendance</th></tr></thead><tbody>${rows}</tbody></table><h2>Today's Work Report</h2><p>${esc(work?.body||"No work report added.")}</p></main></body></html>`;
   openSlipPreview(html,`site-attendance-${todayISO()}.pdf`);
 }
 function showPage(page){
@@ -545,7 +564,7 @@ function renderAllEmployees(){
  const list=state.employees.filter(e=>[e.full_name,e.employee_code,e.phone,e.designation].some(v=>String(v||"").toLowerCase().includes(q)));
  if($("allEmployeeCount"))$("allEmployeeCount").textContent=`${list.length} employees`;
  if(!$("allEmployeeRows"))return;
- $("allEmployeeRows").innerHTML=list.length?list.map(e=>{const t=state.todayRows.find(r=>String(r.employee_id)===String(e.id));return `<tr><td><div class="person"><div class="avatar">${e.profile_pic_url?`<img src="${esc(e.profile_pic_url)}" alt="">`:esc((e.full_name||"?").slice(0,1).toUpperCase())}</div><div><strong>${esc(e.full_name||"Employee")}</strong><small>${esc(e.employee_code||"")}</small></div></div></td><td>${esc(e.phone||"—")}</td><td>${esc(e.designation||"—")}</td><td><span class="pill ${statusClass(t?.status)}">${statusLabel(t?.status)}</span></td><td><button class="btn secondary" onclick="openEmployeeHistory('${esc(e.id)}')">Attendance history</button></td></tr>`}).join(""):'<tr><td colspan="5" class="empty">No employees found.</td></tr>';
+ $("allEmployeeRows").innerHTML=list.length?list.map(e=>{const t=state.todayRows.find(r=>String(r.employee_id)===String(e.id));return `<tr><td><div class="person"><div class="avatar">${e.profile_pic_url?`<img src="${esc(e.profile_pic_url)}" alt="">`:esc((e.full_name||"?").slice(0,1).toUpperCase())}</div><div><strong>${esc(e.full_name||"Employee")}</strong><small>${esc(e.designation||"—")}</small></div></div></td><td>${e.phone?`<a class="call" href="tel:${esc(safePhone(e.phone))}">Call Now</a>`:"—"}</td><td>${esc(e.designation||"—")}</td><td><span class="pill ${statusClass(t?.status)}">${statusLabel(t?.status)}</span></td><td><button class="btn secondary" onclick="openEmployeeHistory('${esc(e.id)}')">Attendance history</button></td></tr>`}).join(""):'<tr><td colspan="5" class="empty">No employees found.</td></tr>';
 }
 function openEmployeeHistory(employeeId){
  state.calendarEmployeeId=employeeId;state.selectedPastDates.clear();
@@ -596,7 +615,7 @@ function printCalendar(){
   const employee=state.employees.find(e=>$("calendarEmployee") && String(e.id)===$("calendarEmployee").value);
   if(!employee){alert("Select an employee first.");return;}
   const rows=state.calendarRows.slice().sort((a,b)=>String(a.attendance_date).localeCompare(String(b.attendance_date))).map(r=>`<tr><td>${esc(niceDate(r.attendance_date))}</td><td>${esc(statusLabel(r.status))}</td><td>${esc(r.check_in||"—")}</td><td>${esc(r.check_out||"—")}</td><td>${esc(r.overtime_hours||0)}</td><td>INR ${Number(r.advance_amount||0).toFixed(2)}</td><td>${esc(r.notes||"—")}</td></tr>`).join("");
-  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Employee attendance report</title><style>body{font:13px Arial;padding:24px;color:#172033}.sheet{background:#fff;padding:24px}h1{font-size:21px;margin-bottom:5px}.muted{color:#667085}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #dce1e8;padding:8px;text-align:left}th{background:#f1f4f8}.summary{padding:12px;background:#f7f9fc;border:1px solid #e3e8ef;margin-top:14px}</style></head><body><main class="sheet"><h1>Employee Attendance Report</h1><div class="muted">${esc(employee.full_name)} · ${esc(employee.employee_code||"")} · ${esc(state.supervisor.project_site_name||"")}</div><div class="summary">${esc(state.month.toLocaleDateString(undefined,{month:"long",year:"numeric"}))} · ${esc($("calendarSummary").textContent)}</div><table><thead><tr><th>Date</th><th>Status</th><th>Check-in</th><th>Check-out</th><th>OT hours</th><th>Advance</th><th>Notes</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No attendance records</td></tr>'}</tbody></table></main></body></html>`;
+  const org=state.org||{};const logo=org.logo_url?`<img crossorigin="anonymous" src="${esc(org.logo_url)}" style="width:58px;height:58px;object-fit:contain" />`:`<b class="logo">${esc((org.name||"WF").slice(0,2).toUpperCase())}</b>`;const html=`<!doctype html><html><head><meta charset="utf-8"><title>Employee attendance report</title><style>body{font:13px Arial;padding:24px;color:#172033}.sheet{background:#fff;padding:24px}.company{display:flex;gap:14px;align-items:center;border-bottom:3px solid #203d66;padding-bottom:14px;margin-bottom:18px}.company h1{font-size:19px;color:#203d66;margin:0 0 4px}.company p{font-size:10px;color:#667085;margin:0}.logo{width:58px;height:58px;background:#203d66;color:#fff;display:grid;place-items:center;border-radius:9px}h1{font-size:21px;margin-bottom:5px}.muted{color:#667085}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #dce1e8;padding:8px;text-align:left}th{background:#f1f4f8}.summary{padding:12px;background:#f7f9fc;border:1px solid #e3e8ef;margin-top:14px}</style></head><body><main class="sheet"><header class="company">${logo}<div><h1>${esc(org.name||"Workforce")}</h1><p>${esc(org.address||"")}${org.phone?" · "+esc(org.phone):""}${org.email?" · "+esc(org.email):""}${org.website?" · "+esc(org.website):""}</p></div></header><h1>Employee Attendance Report</h1><div class="muted">${esc(employee.full_name)} · ${esc(employee.employee_code||"")} · ${esc(state.supervisor.project_site_name||"")}</div><div class="summary">${esc(state.month.toLocaleDateString(undefined,{month:"long",year:"numeric"}))} · ${esc($("calendarSummary").textContent)}</div><table><thead><tr><th>Date</th><th>Status</th><th>Check-in</th><th>Check-out</th><th>OT hours</th><th>Advance</th><th>Notes</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No attendance records</td></tr>'}</tbody></table></main></body></html>`;
   openSlipPreview(html,`${String(employee.full_name||"employee").replace(/[^a-z0-9]+/gi,"_")}-attendance-${dateISO(state.month)}.pdf`);
 }
 function downloadCalendar(){
